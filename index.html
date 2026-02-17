@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+
+<title>Comprobante</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00a650">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Roboto", sans-serif;
+
+}
+
+body {
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.app {
+    width: 100%;
+    max-width: 430px;
+    height: 100vh;
+    background: white;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Fondo verde */
+.green-bg {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 120px;   
+     background: linear-gradient(
+        to bottom,
+        #00a650 0%,
+        #00a650 60%,
+        rgba(0,166,80,0.15) 100%
+    );
+    z-index: 0;
+}
+
+.content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    gap: 16px;
+}
+
+/* Pantallas */
+.share-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.btn-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+
+.screen {
+    position: absolute;
+    inset: 0;
+    background: white;
+    transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+.hidden {
+    transform: translateX(100%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Tarjetas */
+.card {
+    background: white;
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.top-card {
+    margin-top: 24px;
+}
+
+.title {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.2px;
+}
+
+
+.subtitle {
+    font-size: 15.5px;
+    font-weight: 400;
+    color: #555;
+}
+
+
+/* Fila */
+.row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.icon {
+    width: 42px;
+    height: 42px;
+}
+
+
+.icon-user {
+    width: 70px;
+    height: 70px;
+}
+
+.icon-money {
+    width: 60px;
+    height: 60px;
+}
+
+.icon-shield {
+    width: 60px;
+    height: 60px;
+}
+
+
+.money {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.3px;
+}
+
+
+.label {
+    color: #555;
+    font-size: 14.5px;
+    font-weight: 400;
+}
+
+
+
+/* Botones */
+.primary-btn {
+    margin-top: 14px;
+    height: 50px;
+    border-radius: 10px;
+    border: none;
+    background: #3483fa;
+    color: white;
+    font-size: 15.5px;
+    font-weight: 600;
+    width: 100%;
+}
+
+.big-btn {
+    height: 52px;
+    border-radius: 12px;
+    border: none;
+    background: #3483fa;
+    color: white;
+    font-size: 16.5px;
+    font-weight: 600;
+}
+
+.primary-btn,
+.big-btn {
+    font-weight: 500;
+    letter-spacing: 0.2px;
+}
+
+
+.secondary {
+    background: transparent;
+    color: #3483fa;
+    font-weight: 500;
+    border: none;
+    height: 40px;
+}
+
+/* Protección */
+.protection-title {
+    font-weight: 600;
+    font-size: 17px;
+    margin-bottom: 4px;
+}
+
+.protection-text {
+    color: #555;
+    font-size: 15px;
+    line-height: 1.3;
+}
+
+.link-row {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+    color: #3483fa;
+    font-weight: 500;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Footer */
+.footer {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 10px;
+}
+
+/* Inputs pantalla inicial */
+.form {
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.input {
+    height: 50px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    padding: 0 14px;
+    font-size: 16px;
+}
+
+/* Animación */
+.card, button {
+    transition: all 0.25s ease;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+</style>
+</head>
+
+<script>
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("service-worker.js");
+}
+</script>
+
+
+<body>
+
+<div class="app">
+
+    <!-- Pantalla inicial -->
+    <div class="screen" id="formScreen">
+        <div class="form">
+            <div class="title">Generar comprobante</div>
+
+            <input class="input" id="inputName" placeholder="Nombre">
+            <input class="input" id="inputAmount" placeholder="Monto en pesos">
+
+            <button class="big-btn" onclick="generate()">Continuar</button>
+        </div>
+    </div>
+
+    <!-- Pantalla comprobante -->
+    <div class="screen hidden" id="receiptScreen">
+
+        <div class="green-bg"></div>
+
+        <div class="content">
+
+            <div class="card top-card">
+                <div class="row">
+                    <div style="flex:1">
+                        <div class="title">
+                            ¡Listo! Le transferiste a<br>
+                            <span id="name">Matias Leandro Flores</span>
+                        </div>
+                        <div class="subtitle">A su cuenta de Mercado Pago</div>
+                    </div>
+
+                    <img src="logo1.jpg" class="icon icon-user">
+
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="row">
+                    
+                    <img src="logo2.jpg" class="icon icon-money">
+
+
+                    <div>
+                        <div class="money">$ <span id="amount">1</span></div>
+                        <div class="label">Dinero disponible</div>
+                    </div>
+                </div>
+
+               <button class="primary-btn share-btn">
+    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+        <circle cx="18" cy="5" r="3"/>
+        <circle cx="6" cy="12" r="3"/>
+        <circle cx="18" cy="19" r="3"/>
+        <path d="M8.7 10.7l6.6-3.4M8.7 13.3l6.6 3.4"/>
+    </svg>
+
+    Compartir comprobante
+</button>
+
+            </div>
+
+            <div class="card">
+                <div class="row">
+                    <img src="logo3.jpg" class="icon icon-shield">
+
+
+                    <div>
+                        <div class="protection-title">Protección extra para tu dinero</div>
+                        <div class="protection-text">
+                            Por $ 1.544 te cubrimos ante robos<br>
+                            en la calle y estafas digitales.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="link-row">
+                    <span>Saber más</span>
+                    <span>›</span>
+                </div>
+            </div>
+
+            <div class="footer">
+                <button class="big-btn" onclick="back()">Hacer otra transferencia</button>
+                <button class="secondary" onclick="back()">Volver al inicio</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function generate() {
+    const name = document.getElementById("inputName").value || "Matias Leandro Flores";
+    const amount = document.getElementById("inputAmount").value || "1";
+
+    document.getElementById("name").innerText = name;
+    document.getElementById("amount").innerText = amount;
+
+    document.getElementById("formScreen").classList.add("hidden");
+    document.getElementById("receiptScreen").classList.remove("hidden");
+}
+
+function back() {
+    document.getElementById("receiptScreen").classList.add("hidden");
+    document.getElementById("formScreen").classList.remove("hidden");
+}
+
+
+</script>
+
+</body>
+</html>
